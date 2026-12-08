@@ -1,0 +1,9 @@
+ID,Produit,Prix,Quantité,Qualité
+1,Produit A,120,15,Conforme
+2,Produit B,-20,8,Non conforme
+3,Produit C,90,0,À vérifier
+4,Produit D,150,12,Conforme
+5,Produit E,,7,Conforme
+6,Produit A,120,15,Conforme
+7,Produit F,45,abc,Conforme
+8,Produit G,60,9,Inconnu

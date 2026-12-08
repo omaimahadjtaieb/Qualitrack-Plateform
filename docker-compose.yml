@@ -1,0 +1,68 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: qualitrack
+      POSTGRES_PASSWORD: qualitrack
+      POSTGRES_DB: qualitrack
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qualitrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file: .env
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    volumes:
+      - storage:/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  # Worker Celery. Pool "threads" (et non "prefork") : les processus prefork sont
+  # "daemoniques" et ne peuvent pas créer de sous-processus, or notre analyse
+  # statistique utilise multiprocessing (ProcessPoolExecutor).
+  worker:
+    build: ./backend
+    env_file: .env
+    command: celery -A app.worker.celery_app.celery_app worker --loglevel=INFO --pool=threads --concurrency=2
+    volumes:
+      - storage:/data
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  flower:
+    build: ./backend
+    env_file: .env
+    command: celery -A app.worker.celery_app.celery_app flower --port=5555
+    ports:
+      - "5555:5555"
+    depends_on:
+      - redis
+      - worker
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  storage:

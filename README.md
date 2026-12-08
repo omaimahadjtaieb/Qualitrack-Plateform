@@ -62,7 +62,7 @@ cd ../frontend && npm install && npm run dev                               # ter
 
 La page **Démonstration** de l'application exécute ces comparaisons en direct et affiche les temps.
 
-### Scénario pour le jury
+### Scénario d'utilisation :
 
 1. Connexion, puis **Mes fichiers** : importer `produits_50000.xlsx`.
 2. **Nouvelle analyse** : les règles sont proposées automatiquement ; lancer.
